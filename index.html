@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trip Diary</title>
+  <title>Trip Diary 共同編集版</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap');
     * { box-sizing: border-box; }
@@ -1225,41 +1225,81 @@
   firebase.initializeApp(firebaseConfig);
   const tripDb = firebase.firestore();
   const tripCloudDoc = tripDb.collection("tripApps").doc("trip-diary");
+
+  // 共同編集版：Firestoreを正しい保存先にする。localStorageはオフライン時の控えだけ。
+  const STORAGE_KEY = "futari_trip_bookmarks_v2_cache";
   let suppressCloudSave = false;
   let cloudReady = false;
+  let saveTimer = null;
 
   function setSyncBadge(text){
     const badge = document.getElementById("syncBadge");
     if(badge) badge.textContent = text;
   }
 
+  function normalizeTrips(list){
+    return (Array.isArray(list) ? list : []).map(t => ({
+      id: String(t.id || Date.now() + Math.random()),
+      tripName: t.tripName || "",
+      startDate: t.startDate || "",
+      endDate: t.endDate || "",
+      schedules: Array.isArray(t.schedules) ? t.schedules : [],
+      budgets: Array.isArray(t.budgets) ? t.budgets : [],
+      wishes: Array.isArray(t.wishes) ? t.wishes : [],
+      photos: Array.isArray(t.photos) ? t.photos : [],
+      packing: Array.isArray(t.packing) ? t.packing : [],
+      memo: t.memo || "",
+      trashed: t.trashed === true,
+      updatedAt: t.updatedAt || new Date().toISOString()
+    }));
+  }
+
+  function readCacheTrips(){
+    try{ return normalizeTrips(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")); }
+    catch(e){ return []; }
+  }
+
+  function writeCacheTrips(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(trips)); }
+    catch(e){ console.warn("cache save skipped", e); }
+  }
+
   async function cloudSaveTrips(){
     if(!cloudReady || suppressCloudSave) return;
-    try{
-      setSyncBadge("☁️ 保存中...");
-      await tripCloudDoc.set({
-        trips: trips,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge:true });
-      setSyncBadge("☁️ 共有中：別端末にも反映");
-    }catch(e){
-      console.error(e);
-      setSyncBadge("⚠️ 同期エラー");
-    }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async function(){
+      try{
+        setSyncBadge("☁️ 保存中...");
+        await tripCloudDoc.set({
+          trips: normalizeTrips(trips),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge:true });
+        setSyncBadge("☁️ 共有中：別端末にも反映");
+      }catch(e){
+        console.error(e);
+        setSyncBadge("⚠️ 同期エラー：写真が大きすぎる可能性があります");
+      }
+    }, 250);
   }
 
   function startCloudSync(){
+    setSyncBadge("☁️ Firebase接続中...");
     tripCloudDoc.onSnapshot(function(snap){
       cloudReady = true;
+
       if(!snap.exists){
+        // 初回だけ、この端末に残っている控えがあればクラウドへ移す。
+        trips = normalizeTrips(trips.length ? trips : readCacheTrips());
+        writeCacheTrips();
         cloudSaveTrips();
         setSyncBadge("☁️ 共有準備完了");
         return;
       }
-      const remoteTrips = (snap.data().trips || []).map(t => ({...t, trashed: t.trashed === true}));
+
+      const remoteTrips = normalizeTrips((snap.data() || {}).trips || []);
       suppressCloudSave = true;
       trips = remoteTrips;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+      writeCacheTrips();
       suppressCloudSave = false;
 
       if(data && currentTripId){
@@ -1267,6 +1307,10 @@
         if(found && found.trashed !== true){
           data = JSON.parse(JSON.stringify(found));
           try{ loadBase(); renderAll(); }catch(e){ console.warn(e); }
+        }else{
+          data = null;
+          currentTripId = null;
+          try{ goHome(); }catch(e){ console.warn(e); }
         }
       }
 
@@ -1284,8 +1328,7 @@
     });
   }
 
-  const STORAGE_KEY = "futari_trip_bookmarks_v1";
-  let trips = (JSON.parse(localStorage.getItem(STORAGE_KEY)) || []).map(t => ({...t, trashed: t.trashed || false}));
+  let trips = readCacheTrips();
   let currentTripId = null;
   let data = null;
   let currentScheduleDay = 1;
@@ -1311,12 +1354,15 @@
     };
   }
   function saveAll(){
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+    trips = normalizeTrips(trips);
+    writeCacheTrips();
     cloudSaveTrips();
   }
 
   function reloadTrips(){
-    trips = (JSON.parse(localStorage.getItem(STORAGE_KEY)) || []).map(t => ({...t, trashed: t.trashed === true}));
+    // 共同編集版では、読み直し元はFirestoreのonSnapshot。
+    // ここでlocalStorageを読むと、相手の編集を古い端末データで上書きしてしまう。
+    trips = normalizeTrips(trips);
   }
   function saveCurrentTrip(){
     if(!data) return alert("保存するしおりがありません");
@@ -2187,7 +2233,7 @@ function escapeHtml(str){ return String(str).replace(/[&<>"']/g,s=>({"&":"&amp;"
   function renderHomeDashboard(){
     const box = document.getElementById("homeDashboard");
     if(!box) return;
-    trips = (JSON.parse(localStorage.getItem(STORAGE_KEY)) || []).map(t => ({...t, trashed:t.trashed || false}));
+    trips = normalizeTrips(trips);
     const visible = trips.filter(t => t.trashed !== true);
     if(!visible.length){
       box.innerHTML = '<div class="empty">保存した旅ができると、ここにダッシュボードが出ます</div>';
