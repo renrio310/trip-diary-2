@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trip Diary</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap');
+    * { box-sizing: border-box; }
+    :root {
+      --pink:#f47aa2;
+      --peach:#ffb08a;
+      --cream:#fff8f3;
+      --blue:#5b8def;
+      --mint:#45d6bf;
+      --text:#2f3140;
+      --muted:#7b7f92;
+      --line:#f0e6ec;
+      --card:rgba(255,255,255,.96);
+      --shadow:0 14px 36px rgba(75, 54, 84, .10);
+      --softShadow:0 8px 20px rgba(75, 54, 84, .07);
+    }
+    body {
+      font-family:"Kiwi Maru","M PLUS Rounded 1c",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+      margin:0;
+      font-family:"M PLUS Rounded 1c",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+      background:
+        linear-gradient(140deg, rgba(244,122,162,.18), transparent 32%),
+        linear-gradient(220deg, rgba(91,141,239,.14), transparent 30%),
+        linear-gradient(180deg,#fffafc 0%,#f7fbff 55%,#fff8f3 100%);
+      color:var(--text);
+      min-height:100vh;
+      letter-spacing:.01em;
+    }
+    header {
+      padding:30px 18px 86px;
+      background:
+        linear-gradient(135deg, rgba(244,122,162,.96), rgba(255,176,138,.96)),
+        radial-gradient(circle at top right, rgba(255,255,255,.35), transparent 38%);
+      color:white;
+      border-bottom-left-radius:34px;
+      border-bottom-right-radius:34px;
+      position:relative;
+      overflow:hidden;
+      box-shadow:0 14px 35px rgba(244,122,162,.22);
+    }
+    header::after {
+      content:"♡";
+      position:absolute;
+      right:20px;
+      top:8px;
+      font-size:104px;
+      opacity:.18;
+      transform:rotate(-12deg);
+    }
+    h1 {
+      margin:0;
+      font-family:"Kiwi Maru","M PLUS Rounded 1c",sans-serif;
+      font-size:31px;
+      letter-spacing:.06em;
+      font-weight:500;
+    }
+    header p {
+      margin:8px 0 0;
+      font-family:"Kiwi Maru","M PLUS Rounded 1c",sans-serif;
+      font-weight:500;
+      opacity:.96;
+      letter-spacing:.04em;
+    }
+    .app { max-width:900px; margin:-56px auto 36px; padding:0 14px; }
+    .card {
+      background:var(--card);
+      border:1px solid rgba(255,255,255,.9);
+      border-radius:27px;
+      padding:18px;
+      margin-bottom:16px;
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(10px);
+    }
+    .hidden { display:none !important; }
+    .home-actions {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:8px;
+    }
+    .big-btn {
+      border:none;
+      border-radius:22px;
+      padding:18px 12px;
+      font-size:17px;
+      font-weight:950;
+      color:white;
+      background:linear-gradient(135deg,var(--pink),var(--peach));
+      box-shadow:0 10px 22px rgba(255,122,168,.24);
+      cursor:pointer;
+    }
+    .big-btn.blue { background:linear-gradient(135deg,#5b8def,#8ad7ff); }
+    .tabs {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:9px;
+      margin-bottom:14px;
+      position:sticky;
+      top:0;
+      z-index:3;
+      padding:8px 0;
+      background:rgba(248,251,255,.82);
+      backdrop-filter:blur(12px);
+      border-radius:0 0 18px 18px;
+    }
+    .tab,.day-tab,.sub {
+      border:none;
+      border-radius:999px;
+      background:#fff;
+      box-shadow:var(--softShadow);
+      padding:11px 9px;
+      font-weight:900;
+      cursor:pointer;
+      color:#55586a;
+      letter-spacing:.02em;
+      transition:.18s ease;
+    }
+    .tab:hover,.day-tab:hover,.sub:hover {
+      transform:translateY(-1px);
+    }
+    .tab.active,.day-tab.active {
+      background:linear-gradient(135deg,var(--pink),var(--peach));
+      color:white;
+      box-shadow:0 8px 18px rgba(244,122,162,.24);
+    }
+    .day-tabs { display:flex; gap:8px; overflow-x:auto; padding:4px 0 12px; }
+    .day-tab { min-width:92px; }
+    section { display:none; }
+    section.active { display:block; }
+    label { display:block; font-size:13px; font-weight:850; margin:10px 0 5px; color:#4b4b5d; }
+    input,textarea,select {
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:13px 14px;
+      font-size:16px;
+      background:#fff;
+      outline:none;
+      box-shadow:0 2px 8px rgba(70,70,90,.025);
+    }
+    input:focus,textarea:focus,select:focus {
+      border-color:var(--pink);
+      box-shadow:0 0 0 4px rgba(255,122,168,.14);
+    }
+    textarea { min-height:76px; resize:vertical; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    button.main {
+      width:100%;
+      margin-top:12px;
+      border:none;
+      border-radius:17px;
+      padding:14px;
+      background:linear-gradient(135deg,var(--pink),var(--peach));
+      color:white;
+      font-size:16px;
+      font-weight:950;
+      letter-spacing:.03em;
+      cursor:pointer;
+      box-shadow:0 10px 22px rgba(244,122,162,.24);
+      transition:.18s ease;
+    }
+    button.main:hover { transform:translateY(-1px); }
+    button.gray {
+      width:100%;
+      margin-top:10px;
+      border:none;
+      border-radius:16px;
+      padding:13px;
+      background:#f4f7fc;
+      color:#4f5b70;
+      font-size:15px;
+      font-weight:900;
+      cursor:pointer;
+      box-shadow:0 4px 12px rgba(70,70,90,.05);
+    }
+    button.delete {
+      min-width:58px;
+      border:none;
+      background:#fff0f1;
+      color:#d13d58;
+      padding:8px 10px;
+      border-radius:12px;
+      font-weight:850;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .summary {
+      margin-top:12px;
+      padding:14px;
+      border-radius:20px;
+      background:linear-gradient(135deg,#fff2f7,#eef6ff);
+      display:grid;
+      gap:5px;
+      font-weight:800;
+      border:1px solid rgba(255,255,255,.9);
+    }
+    .item {
+      border:1px solid var(--line);
+      border-radius:19px;
+      padding:13px;
+      margin-top:10px;
+      background:#fff;
+      box-shadow:0 5px 14px rgba(70,70,90,.045);
+    }
+    .item-top {
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      align-items:flex-start;
+    }
+    .small { color:var(--muted); font-size:13px; }
+    .price { font-size:25px; font-weight:950; margin:3px 0; }
+    .pill {
+      display:inline-block;
+      padding:4px 9px;
+      border-radius:999px;
+      background:#fff0f6;
+      color:#c74273;
+      font-size:12px;
+      font-weight:850;
+      margin-top:4px;
+    }
+    .guide {
+      margin-top:10px;
+      padding:12px;
+      border-radius:16px;
+      background:#fff8e8;
+      border:1px solid #ffe2a9;
+    }
+    .guide strong { color:#b46a00; }
+    .photo-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:12px; }
+    .photo { border-radius:18px; overflow:hidden; background:#fff; position:relative; border:1px solid #f2e8ef; }
+    .photo img { width:100%; height:160px; object-fit:cover; display:block; }
+    .photo .caption { padding:9px; font-size:13px; }
+    .photo button {
+      position:absolute; top:8px; right:8px; border:none; background:rgba(255,255,255,.92);
+      border-radius:999px; color:#d13d58; font-weight:900; padding:6px 9px;
+    }
+    .empty {
+      text-align:center;
+      color:#8c8fa1;
+      padding:24px 8px;
+      font-size:14px;
+      background:rgba(255,255,255,.68);
+      border:1px dashed #eadfe8;
+      border-radius:18px;
+      margin-top:10px;
+    }
+    .checkline { display:flex; align-items:center; gap:9px; }
+    .checkline input { width:auto; transform:scale(1.25); }
+    .done { text-decoration:line-through; color:#999; }
+    .save-list .item { cursor:pointer; }
+
+    .timeline {
+      position: relative;
+      margin-top: 14px;
+      padding-left: 30px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: #d6d6dc;
+    }
+    .timeline-entry {
+      position: relative;
+      margin: 0 0 20px;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -30px;
+      top: 2px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 950;
+      z-index: 1;
+    }
+    .timeline-dot.spot {
+      background: linear-gradient(135deg,#2ee6c7,#2fcfb7);
+      color: white;
+      box-shadow: 0 8px 18px rgba(46,230,199,.28);
+    }
+    .timeline-dot.move {
+      background: #fff;
+      color: #777;
+      border: 2px solid #8f8f98;
+      font-size: 18px;
+    }
+    .time-row {
+      font-size: 17px;
+      font-weight: 950;
+      margin-bottom: 10px;
+      letter-spacing: .02em;
+    }
+    .spot-card {
+      background:#fff;
+      border-radius:20px;
+      min-height:92px;
+      display:grid;
+      grid-template-columns:72px 1fr auto;
+      overflow:hidden;
+      border:1px solid var(--line);
+      box-shadow:0 8px 20px rgba(70,70,90,.07);
+    }
+    .spot-thumb {
+      background:linear-gradient(135deg,#fff3f8,#f0f7ff);
+      display:grid;
+      place-items:center;
+      font-size:26px;
+      font-weight:950;
+      color:var(--pink);
+    }
+    .spot-body {
+      padding: 12px;
+    }
+    .spot-title {
+      font-family:"Kiwi Maru","M PLUS Rounded 1c",sans-serif;
+      font-size:19px;
+      font-weight:500;
+      line-height:1.3;
+      letter-spacing:.03em;
+    }
+    .spot-note {
+      margin-top: 8px;
+      color: #77798a;
+      font-size: 14px;
+    }
+    .menu-dots {
+      color: #777;
+      font-size: 22px;
+      padding: 28px 12px 0 0;
+      line-height: .7;
+    }
+    .move-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .move-meta {
+      font-size: 18px;
+      font-weight: 850;
+      color: #777;
+      padding-top: 2px;
+    }
+    .move-card {
+      background:#fff;
+      border-radius:18px;
+      padding:12px 14px;
+      min-height:70px;
+      border:1px solid #ebeaf0;
+      color:#777;
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      align-items:flex-start;
+      box-shadow:0 5px 14px rgba(70,70,90,.045);
+    }
+    .move-main {
+      font-size: 17px;
+      font-weight: 850;
+      color: #777;
+    }
+    .move-sub {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #8a8a94;
+    }
+    @media(max-width:560px){
+      .spot-card { grid-template-columns: 88px 1fr auto; }
+      .spot-title { font-size: 17px; }
+      .time-row { font-size: 21px; }
+      .move-main { font-size: 18px; }
+    }
+
+
+    .map-route-wrap {
+      position: relative;
+      margin-top: 12px;
+      padding-left: 12px;
+    }
+    .route-preview {
+      margin-top:12px;
+      padding:14px;
+      border-radius:18px;
+      background:linear-gradient(135deg,#fff0f6,#eef6ff);
+      border:1px solid #f2e8ef;
+      box-shadow:0 8px 20px rgba(70,70,90,.06);
+    }
+    .route-preview-title {
+      font-weight:950;
+      margin-bottom:8px;
+    }
+    .route-preview-line {
+      display:flex;
+      flex-wrap:wrap;
+      gap:7px;
+      align-items:center;
+      font-size:14px;
+      color:#4b4b5d;
+    }
+    .route-chip {
+      background:#fff;
+      border-radius:999px;
+      padding:7px 10px;
+      font-weight:850;
+      box-shadow:0 3px 8px rgba(70,70,90,.06);
+    }
+    .route-arrow {
+      color:#ff7aa8;
+      font-weight:950;
+    }
+    .route-card {
+      background:#fff;
+      border:1px solid #f2e8ef;
+      border-radius:18px;
+      padding:13px;
+      margin-top:10px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      box-shadow:0 6px 16px rgba(70,70,90,.06);
+    }
+    .route-number {
+      width:30px;
+      height:30px;
+      border-radius:50%;
+      background:linear-gradient(135deg,#2ee6c7,#2fcfb7);
+      color:#fff;
+      display:grid;
+      place-items:center;
+      font-weight:950;
+      flex:0 0 auto;
+    }
+    .route-name {
+      font-family:"Kiwi Maru","M PLUS Rounded 1c",sans-serif;
+      font-size:18px;
+      font-weight:500;
+      letter-spacing:.03em;
+    }
+    .route-link {
+      border:none;
+      border-radius:999px;
+      padding:9px 12px;
+      background:#f2f6ff;
+      color:#315daa;
+      font-weight:900;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    #spotDetailView {
+      position:fixed;
+      inset:0;
+      background:linear-gradient(180deg,#fff7fb,#f7fbff);
+      z-index:20;
+      overflow:auto;
+      padding-top:18px;
+    }
+    .spot-card { cursor:pointer; }
+    .note-panel {
+      background:#fff;
+      border:1px solid #f2e8ef;
+      border-radius:18px;
+      padding:13px;
+      margin-top:12px;
+    }
+    .star-row {
+      display:flex;
+      gap:6px;
+      font-size:26px;
+      margin:8px 0;
+    }
+    .star {
+      border:none;
+      background:transparent;
+      font-size:28px;
+      cursor:pointer;
+      color:#d0d0d8;
+      padding:0;
+    }
+    .star.active { color:#ffb300; }
+    .favorite-btn {
+      width:100%;
+      border:none;
+      border-radius:16px;
+      padding:12px;
+      font-weight:950;
+      background:#fff0f6;
+      color:#c74273;
+      cursor:pointer;
+      margin-top:10px;
+    }
+    .favorite-btn.active {
+      background:linear-gradient(135deg,#ff7aa8,#ffb199);
+      color:white;
+    }
+    .spot-todo-input {
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:8px;
+      margin-top:8px;
+    }
+
+    .type-switch {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin:10px 0;
+    }
+    .type-btn {
+      border:none;
+      border-radius:16px;
+      padding:12px;
+      font-weight:950;
+      background:#f1f4fb;
+      color:#4d5a70;
+      cursor:pointer;
+    }
+    .type-btn.active {
+      background:linear-gradient(135deg,var(--pink),var(--peach));
+      color:white;
+    }
+
+    .folder-grid {
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:10px;
+      margin:10px 0 12px;
+    }
+    .folder {
+      border:none;
+      border-radius:18px;
+      padding:14px;
+      background:linear-gradient(135deg,#fff0f6,#eef6ff);
+      color:#4b4b5d;
+      font-weight:900;
+      text-align:left;
+      box-shadow:0 6px 16px rgba(70,70,90,.08);
+      cursor:pointer;
+    }
+    .folder.active {
+      outline:3px solid rgba(255,122,168,.35);
+      background:linear-gradient(135deg,#ff7aa8,#ffb199);
+      color:white;
+    }
+
+    @media(max-width:560px){
+      .home-actions,.row { grid-template-columns:1fr; }
+      .tabs { grid-template-columns:repeat(2,1fr); }
+      .photo-grid { grid-template-columns:1fr; }
+      .card { padding:15px; border-radius:23px; }
+      header { padding-bottom:78px; }
+    }
+  
+    button,
+    input,
+    textarea,
+    select,
+    label,
+    .tab,
+    .day-tab,
+    .item,
+    .summary,
+    .caption,
+    .small,
+    .route-name,
+    .spot-title,
+    .move-main,
+    .move-sub,
+    .route-link,
+    .favorite-btn,
+    h1,h2,h3 {
+      font-family:"Kiwi Maru","M PLUS Rounded 1c",-apple-system,sans-serif !important;
+    }
+
+    input, textarea, select{
+      font-weight:500;
+      letter-spacing:.03em;
+    }
+
+    .tab,.day-tab,button.main,button.gray{
+      letter-spacing:.05em;
+    }
+
+
+    h2, h3, .tab, .big-btn {
+      line-height:1.35;
+    }
+    .tab {
+      min-height:44px;
+    }
+    
+.header-divider{
+  width:72px;
+  height:3px;
+  margin:14px auto 0;
+  border-radius:999px;
+  background:rgba(255,255,255,.9);
+  box-shadow:0 2px 8px rgba(255,255,255,.25);
+}
+
+    .trash-btn{
+      width:42px;
+      height:42px;
+      border:none;
+      border-radius:50%;
+      background:#fff0f1;
+      color:#d13d58;
+      font-size:19px;
+      font-weight:900;
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+      flex:0 0 auto;
+    }
+    .trash-btn:hover{
+      background:#ffdfe3;
+    }
+    
+    .trash-open-btn{
+      border:none;
+      border-radius:999px;
+      background:#fff0f1;
+      color:#d13d58;
+      padding:10px 13px;
+      font-weight:900;
+      cursor:pointer;
+      white-space:nowrap;
+      box-shadow:0 4px 12px rgba(70,70,90,.06);
+    }
+    .restore-btn{
+      border:none;
+      border-radius:999px;
+      background:#eef8f4;
+      color:#168a68;
+      padding:9px 12px;
+      font-weight:900;
+      cursor:pointer;
+      white-space:nowrap;
+      margin-right:6px;
+    }
+    .danger-btn{
+      border:none;
+      border-radius:999px;
+      background:#fff0f1;
+      color:#d13d58;
+      padding:9px 12px;
+      font-weight:900;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .trash-actions{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+
+    .confirm-overlay{
+      position:fixed;
+      inset:0;
+      z-index:1000;
+      background:rgba(34,34,48,.42);
+      display:grid;
+      place-items:center;
+      padding:18px;
+      backdrop-filter:blur(8px);
+    }
+    .confirm-modal{
+      width:min(420px,100%);
+      background:#fff;
+      border-radius:24px;
+      padding:22px;
+      box-shadow:0 18px 45px rgba(40,40,60,.22);
+      border:1px solid rgba(255,255,255,.9);
+      text-align:center;
+    }
+    .confirm-modal h2{
+      margin:0 0 8px;
+      font-size:22px;
+    }
+    .confirm-modal p{
+      margin:0 0 16px;
+      color:var(--muted);
+      line-height:1.7;
+      font-weight:700;
+    }
+    .confirm-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .confirm-cancel,.confirm-ok{
+      border:none;
+      border-radius:16px;
+      padding:13px 10px;
+      font-weight:950;
+      cursor:pointer;
+      font-size:15px;
+    }
+    .confirm-cancel{
+      background:#f4f7fc;
+      color:#4f5b70;
+    }
+    .confirm-ok{
+      background:#fff0f1;
+      color:#d13d58;
+    }
+    
+
+    .dash-grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+      margin-top:12px;
+    }
+    .dash-card{
+      background:linear-gradient(135deg,#fff,#fff6fb);
+      border:1px solid #f2e8ef;
+      border-radius:18px;
+      padding:13px 10px;
+      box-shadow:0 6px 16px rgba(70,70,90,.055);
+      text-align:center;
+    }
+    .dash-num{
+      font-size:22px;
+      font-weight:950;
+      margin-top:4px;
+    }
+    .progress-wrap{
+      margin-top:12px;
+      background:#f1f4fb;
+      border-radius:999px;
+      height:16px;
+      overflow:hidden;
+      border:1px solid #e9edf7;
+    }
+    .progress-bar{
+      height:100%;
+      width:0%;
+      background:linear-gradient(135deg,var(--pink),var(--peach));
+      border-radius:999px;
+      transition:.25s ease;
+    }
+    .mini-trip-card{
+      border:1px solid #f2e8ef;
+      border-radius:20px;
+      padding:13px;
+      margin-top:10px;
+      background:#fff;
+      box-shadow:0 6px 16px rgba(70,70,90,.05);
+      cursor:pointer;
+    }
+    .mini-trip-card:hover{ transform:translateY(-1px); }
+    .stats-hero{
+      padding:16px;
+      border-radius:22px;
+      background:linear-gradient(135deg,#fff0f6,#eef6ff);
+      border:1px solid #f2e8ef;
+      box-shadow:0 8px 20px rgba(70,70,90,.06);
+      margin-top:12px;
+    }
+    @media(max-width:560px){
+      .dash-grid{ grid-template-columns:repeat(2,1fr); }
+      .dash-num{ font-size:20px; }
+    }
+
+    </style>
+</head>
+<body>
+<header>
+  <h1>Trip Diary</h1>
+  <p>ふたりの旅を、この一冊に。</p>
+<div class="header-divider"></div>
+</header>
+
+<main class="app">
+  <div id="homeView">
+    <div class="card">
+      <h2>🏠 Trip Diary</h2>
+      <div class="home-actions">
+        <button class="big-btn" onclick="newTrip()">＋ ✨ 新しい旅をはじめる</button>
+        <button type="button" class="big-btn blue" id="openSavedBtn">📚 思い出をひらく</button>
+      </div>
+      <div class="summary">
+        <div>旅行期間を入れると、日数に合わせて予定と予算が自動で分かれます。</div>
+        <div class="small">スポットを登録すると、かんたんAIガイドが見どころや食べたいものを提案します。</div>
+      </div>
+    </div>
+
+    <div class="card" id="homeDashboardCard">
+      <div class="item-top">
+        <div>
+          <h2>📊 旅行ダッシュボード</h2>
+          <div class="small">保存した旅の予定・写真・予算をまとめて見られます。</div>
+        </div>
+      </div>
+      <div id="homeDashboard"></div>
+    </div>
+</div>
+
+  <div id="savedView" class="hidden">
+    <div class="card">
+      <button type="button" class="gray" id="backHomeFromSaved">← ふたりの旅にもどる</button>
+      <div class="item-top">
+        <h2>📚 思い出をひらく</h2>
+        <button type="button" class="trash-open-btn" onclick="openTrashView()">🗑️ ゴミ箱</button>
+      </div>
+      <div class="summary">
+        <div>保存した旅をここから開けます。</div>
+        <div class="small">ごみ箱を押すと、この一覧から見えなくなります。</div>
+      </div>
+      <div id="savedTrips" class="save-list"></div>
+    </div>
+  </div>
+
+  
+  <div id="trashView" class="hidden">
+    <div class="card">
+      <button type="button" class="gray" onclick="openSavedView()">← 思い出をひらくにもどる</button>
+      <h2>🗑️ ゴミ箱</h2>
+      <div class="summary">
+        <div>ゴミ箱に移動したしおりです。</div>
+        <div class="small">元に戻すことも、完全に削除することもできます。</div>
+      </div>
+      <div id="trashTrips" class="save-list"></div>
+    </div>
+  </div>
+
+  <div id="editView" class="hidden">
+    <div class="card">
+      <button class="gray" onclick="goHome()">← しおり一覧にもどる</button>
+      <label>しおりの名前</label>
+      <input id="tripName" placeholder="例：九州らぶ旅">
+      <div class="row">
+        <div>
+          <label>出発の日</label>
+          <input id="startDate" type="date" onchange="updateTripInfo(); autoSaveNoAlert(); renderAll();">
+        </div>
+        <div>
+          <label>帰ってくる日</label>
+          <input id="endDate" type="date" onchange="updateTripInfo(); autoSaveNoAlert(); renderAll();">
+        </div>
+      </div>
+      <button type="button" class="main" onclick="saveCurrentTrip()">保存してトップへ戻る</button>
+      <div class="summary">
+        <div id="tripSummary">日付を入れると、旅の日数が自動で作られます。</div>
+        <div class="small" id="countdown"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('schedule')">🗓️ 今日の予定</button>
+        <button class="tab" onclick="showTab('map')">🗺️ 旅マップ</button>
+        <button class="tab" onclick="showTab('budget')">💰 ふたりのおさいふ</button>
+        <button class="tab" onclick="showTab('wishlist')">🌟 叶えたいこと</button>
+        <button class="tab" onclick="showTab('photos')">📸 アルバム</button>
+        <button class="tab" onclick="showTab('packing')">🎒 もちもの</button>
+        <button class="tab" onclick="showTab('memo')">📝 メモ</button>
+        <button class="tab" onclick="showTab('stats')">📊 旅まとめ</button>
+      </div>
+
+      <section id="schedule" class="active">
+        <h2>🗓️ 今日の予定</h2>
+        <div class="day-tabs" id="scheduleDayTabs"></div>
+        <div class="summary">
+          <strong id="scheduleDayTitle">1日目</strong>
+          <span class="small" id="scheduleDateLabel"></span>
+          <button class="gray" onclick="showTab('map')">この日の地図を見る</button>
+        </div>
+        <div class="type-switch">
+          <button class="type-btn active" id="spotTypeBtn" onclick="setScheduleType('spot')">スポットを追加</button>
+          <button class="type-btn" id="moveTypeBtn" onclick="setScheduleType('move')">移動を追加</button>
+        </div>
+
+        <div id="spotForm">
+          <div class="row">
+            <div><label>時間</label><input id="sTime" type="time"></div>
+            <div><label>スポット名</label><input id="sPlace" placeholder="例：ハウステンボス" oninput="clearSpotGuide()"></div>
+          </div>
+          <button class="gray" onclick="showSpotGuide()">このスポットをガイドしてもらう</button>
+          <div id="spotGuideBox"></div>
+          <label>予定の名前</label>
+          <input id="sTitle" placeholder="例：イルミネーションを見る">
+          <label>ふたりメモ</label>
+          <textarea id="sMemo" placeholder="予約番号・集合場所・楽しみにしていることなど"></textarea>
+          <button class="main" onclick="addSchedule()">この日にスポットを入れる</button>
+        </div>
+
+        <div id="moveForm" class="hidden">
+          <div class="row">
+            <div><label>出発時間</label><input id="mTime" type="time"></div>
+            <div><label>到着時間</label><input id="mEndTime" type="time"></div>
+          </div>
+          <div class="row">
+            <div><label>移動手段</label>
+              <select id="mMethod">
+                <option>電車</option>
+                <option>バス</option>
+                <option>地下鉄</option>
+                <option>徒歩</option>
+                <option>タクシー</option>
+                <option>車</option>
+                <option>飛行機</option>
+                <option>その他</option>
+              </select>
+            </div>
+            <div><label>所要時間</label><input id="mDuration" placeholder="例：10分、1時間45分"></div>
+          </div>
+          <label>移動メモ</label>
+          <textarea id="mMemo" placeholder="例：バスか地下鉄、乗り換え、切符など"></textarea>
+          <button class="main" onclick="addMove()">この日に移動を入れる</button>
+        </div>
+        <div id="scheduleList"></div>
+      </section>
+
+      <section id="map">
+        <h2>🗺️ 旅マップ</h2>
+        <div class="day-tabs" id="mapDayTabs"></div>
+        <div class="summary">
+          <strong id="mapDayTitle">1日目</strong>
+          <span class="small" id="mapDateLabel"></span>
+          <div class="small">旅の予定に追加したスポットを、上から順番にルート化します。</div>
+        </div>
+        <button class="main" id="openRouteButton" onclick="openDayRoute()">Googleマップでルートを開く</button>
+        <div id="routePreviewBox"></div>
+        <div id="mapRouteList"></div>
+      </section>
+
+      <section id="budget">
+        <h2>💰 ふたりのおさいふメモ</h2>
+        <div class="day-tabs" id="budgetDayTabs"></div>
+        <div class="summary">
+          <strong id="budgetDayTitle">1日目</strong>
+          <div class="price" id="dayBudget">¥0</div>
+          <div class="small">この日の合計 / 全体合計 <span id="totalBudget">¥0</span></div>
+        </div>
+        <label>なにに使う？</label><input id="bTitle" placeholder="例：夜ごはん、電車代、チケット">
+        <div class="row">
+          <div><label>金額</label><input id="bAmount" type="number" placeholder="例：3000"></div>
+          <div><label>なかま分け</label><select id="bCategory">
+            <option>移動</option><option>ホテル</option><option>ごはん</option><option>あそび</option><option>おみやげ</option><option>そのほか</option>
+          </select></div>
+        </div>
+        <button class="main" onclick="addBudget()">おさいふに追加</button>
+        <div id="budgetList"></div>
+      </section>
+
+      <section id="wishlist">
+        <h2>❤️ やりたいこと</h2>
+        <label>やりたいこと</label><input id="wTitle" placeholder="例：夜景を見ながら写真を撮る">
+        <div class="row">
+          <div><label>だれの希望？</label><select id="wPerson"><option>ふたり</option><option>れん</option><option>りお</option></select></div>
+          <div><label>大事度</label><select id="wPriority"><option>ぜったい</option><option>できれば</option><option>時間があれば</option></select></div>
+        </div>
+        <button class="main" onclick="addWish()">叶えたいことに追加</button>
+        <div id="wishList"></div>
+      </section>
+
+      <section id="photos">
+        <h2>📸 アルバム</h2>
+        <div class="day-tabs" id="photoDayTabs"></div>
+        <div class="summary">
+          <strong id="photoDayTitle">1日目</strong>
+          <span class="small" id="photoDateLabel"></span>
+        </div>
+        <label>予定からスポットを選ぶ</label>
+        <select id="pPlace"></select>
+        <div class="small">旅の予定に追加したスポットがここに出ます。</div>
+        <label>写真を選ぶ</label><input id="pFile" type="file" accept="image/*">
+        <label>ひとこと</label><input id="pCaption" placeholder="例：長崎の夜景、最高だった">
+        <button class="main" onclick="addPhoto()">このスポットに写真を入れる</button>
+        <h3>📁 スポット別フォルダ</h3>
+        <div id="photoFolders"></div>
+        <div id="photoList" class="photo-grid"></div>
+      </section>
+
+      <section id="packing">
+        <h2>🎒 もちもの</h2>
+        <div class="row">
+          <button class="gray" onclick="addDefaultPacking()">定番セットを入れる</button>
+          <button class="gray" onclick="clearCheckedPacking()">チェック済みを片づける</button>
+        </div>
+        <label>だれのもちもの？</label>
+        <select id="packOwner">
+          <option>れん</option>
+          <option>りお</option>
+        </select>
+        <label>もちもの</label><input id="packTitle" placeholder="例：充電器、チケット、薬">
+        <button class="main" onclick="addPacking()">もちものに追加</button>
+
+        <h3>🩵 れんのもちもの</h3>
+        <div id="packingListRen"></div>
+        <h3>🩷 りおのもちもの</h3>
+        <div id="packingListRio"></div>
+      </section>
+
+      <section id="memo">
+        <h2>📝 メモ</h2>
+        <label>予約番号・ホテル住所・便名など</label>
+        <textarea id="importantMemo" placeholder="なくしたくない情報をここにまとめよう" oninput="saveMemo()"></textarea>
+      </section>
+
+      <section id="stats">
+        <h2>📊 旅まとめ</h2>
+        <div class="stats-hero">
+          <strong id="statsTripName">旅のまとめ</strong>
+          <div class="small" id="statsTripDates"></div>
+          <div class="progress-wrap"><div class="progress-bar" id="statsProgressBar"></div></div>
+          <div class="small" id="statsProgressText"></div>
+        </div>
+        <div class="dash-grid">
+          <div class="dash-card">🗓️<div class="small">予定</div><div class="dash-num" id="statsScheduleCount">0</div></div>
+          <div class="dash-card">📍<div class="small">スポット</div><div class="dash-num" id="statsSpotCount">0</div></div>
+          <div class="dash-card">📸<div class="small">写真</div><div class="dash-num" id="statsPhotoCount">0</div></div>
+          <div class="dash-card">💰<div class="small">合計予算</div><div class="dash-num" id="statsBudgetTotal">¥0</div></div>
+          <div class="dash-card">❤️<div class="small">叶えたいこと</div><div class="dash-num" id="statsWishCount">0</div></div>
+          <div class="dash-card">✅<div class="small">達成</div><div class="dash-num" id="statsDoneWishCount">0</div></div>
+          <div class="dash-card">🎒<div class="small">持ち物</div><div class="dash-num" id="statsPackingCount">0</div></div>
+          <div class="dash-card">🧳<div class="small">準備済み</div><div class="dash-num" id="statsPackedCount">0</div></div>
+        </div>
+        <div class="summary">
+          <div id="statsAdvice">予定や写真を追加すると、ここに旅の完成度が出ます。</div>
+          <div class="small">旅行前は準備チェック、旅行後は思い出の振り返りとして使えます。</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+
+<div id="trashConfirmOverlay" class="confirm-overlay hidden" role="dialog" aria-modal="true">
+  <div class="confirm-modal">
+    <h2>🗑️ ゴミ箱に入れますか？</h2>
+    <p id="trashConfirmText">このしおりを本当にゴミ箱に入れますか？<br>ゴミ箱から元に戻すこともできます。</p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" onclick="closeTrashConfirm()">キャンセル</button>
+      <button type="button" class="confirm-ok" onclick="confirmTrashMove()">ゴミ箱に入れる</button>
+    </div>
+  </div>
+</div>
+
+<div id="deleteConfirmOverlay" class="confirm-overlay hidden" role="dialog" aria-modal="true">
+  <div class="confirm-modal">
+    <h2>⚠️ 完全に削除しますか？</h2>
+    <p id="deleteConfirmText">このしおりは完全に削除されます。<br>この操作は元に戻せません。</p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" onclick="closeDeleteConfirm()">キャンセル</button>
+      <button type="button" class="confirm-ok" onclick="confirmDeleteForever()">完全に削除</button>
+    </div>
+  </div>
+</div>
+
+<div id="spotDetailView" class="hidden">
+  <div class="app">
+    <div class="card">
+      <button class="gray" onclick="closeSpotDetail()">← 予定にもどる</button>
+      <div class="summary">
+        <strong id="detailDay"></strong>
+        <span class="small" id="detailTime"></span>
+      </div>
+      <h2 id="detailTitle"></h2>
+      <div id="detailMemo" class="item"></div>
+      <div id="detailGuide"></div>
+      <button class="main" id="detailMapButton">Googleマップで開く</button>
+
+      <div class="note-panel">
+        <h3>✅ このスポットでやりたいこと</h3>
+        <div class="spot-todo-input">
+          <input id="detailTodoInput" placeholder="例：写真を撮る、お土産を見る">
+          <button class="sub" onclick="addSpotTodo()">追加</button>
+        </div>
+        <div id="detailTodoList"></div>
+      </div>
+
+      <div class="note-panel">
+        <h3>❤️ お気に入り・評価</h3>
+        <button id="detailFavoriteButton" class="favorite-btn" onclick="toggleSpotFavorite()">♡ お気に入りにする</button>
+        <div class="star-row" id="detailStars"></div>
+      </div>
+
+      <div class="note-panel">
+        <h3>📝 思い出メモ</h3>
+        <textarea id="detailMemoryNote" placeholder="この場所での思い出や感想を書こう" oninput="saveSpotMemoryNote()"></textarea>
+      </div>
+
+      <h3>📸 このスポットの写真</h3>
+      <div id="detailPhotos" class="photo-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "futari_trip_bookmarks_v1";
+  let trips = (JSON.parse(localStorage.getItem(STORAGE_KEY)) || []).map(t => ({...t, trashed: t.trashed || false}));
+  let currentTripId = null;
+  let data = null;
+  let currentScheduleDay = 1;
+  let currentBudgetDay = 1;
+  let currentPhotoDay = 1;
+  let currentMapDay = 1;
+  let currentPhotoPlace = 'all';
+  let currentDetailIndex = null;
+
+  function defaultTrip() {
+    return {
+      id: Date.now().toString(),
+      tripName:"",
+      startDate:"",
+      endDate:"",
+      schedules:[],
+      budgets:[],
+      wishes:[],
+      photos:[],
+      packing:[],
+      memo:"",
+      updatedAt:new Date().toISOString()
+    };
+  }
+  function saveAll(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(trips)); }
+
+  function reloadTrips(){
+    trips = (JSON.parse(localStorage.getItem(STORAGE_KEY)) || []).map(t => ({...t, trashed: t.trashed === true}));
+  }
+  function saveCurrentTrip(){
+    if(!data) return alert("保存するしおりがありません");
+
+    const tn = document.getElementById("tripName");
+    const sd = document.getElementById("startDate");
+    const ed = document.getElementById("endDate");
+    const memo = document.getElementById("importantMemo");
+
+    if(tn) data.tripName = tn.value.trim();
+    if(sd) data.startDate = sd.value;
+    if(ed) data.endDate = ed.value;
+    if(memo) data.memo = memo.value;
+
+    if(data.startDate && data.endDate && data.endDate < data.startDate){
+      alert("帰ってくる日は出発の日より後にしてね");
+      return;
+    }
+
+    const idx = trips.findIndex(t => String(t.id) === String(data.id));
+
+    // ゴミ箱に入っているしおりは、自動保存で勝手に復活させない
+    if(idx >= 0 && trips[idx].trashed === true){
+      return;
+    }
+
+    data.trashed = false;
+    data.updatedAt = new Date().toISOString();
+
+    if(idx >= 0) trips[idx] = data;
+    else trips.unshift(data);
+
+    saveAll();
+    renderSavedTrips();
+    alert("しおりを保存したよ♡");
+    goHome();
+  }
+  function newTrip(){
+    data = defaultTrip();
+    currentTripId = data.id;
+    openEdit();
+  }
+  function editTrip(id){
+    const found = trips.find(t => t.id === id && t.trashed !== true);
+    if(!found) return;
+    data = JSON.parse(JSON.stringify(found));
+    currentTripId = id;
+    currentScheduleDay = 1;
+    currentBudgetDay = 1;
+    currentPhotoDay = 1;
+    currentMapDay = 1;
+    currentPhotoPlace = 'all';
+    openEdit();
+  }
+  function deleteTrip(id){
+    removeSavedTrip(id);
+  }
+  
+  function goHome(){
+    document.getElementById("homeView").classList.remove("hidden");
+    document.getElementById("editView").classList.add("hidden");
+    const saved = document.getElementById("savedView");
+    const trash = document.getElementById("trashView");
+    if(saved) saved.classList.add("hidden");
+    if(trash) trash.classList.add("hidden");
+    renderHomeDashboard();
+  }
+  
+  function openEdit(){
+    document.getElementById("homeView").classList.add("hidden");
+    const saved = document.getElementById("savedView");
+    const trash = document.getElementById("trashView");
+    if(saved) saved.classList.add("hidden");
+    if(trash) trash.classList.add("hidden");
+    document.getElementById("editView").classList.remove("hidden");
+    loadBase();
+    renderAll();
+    setupAutoSave();
+  }
+  
+  function removeSavedTrip(id){
+    moveTripToTrash(id);
+  }
+
+  
+  
+  function openSavedView(){
+    const home = document.getElementById("homeView");
+    const saved = document.getElementById("savedView");
+    const edit = document.getElementById("editView");
+    const trash = document.getElementById("trashView");
+
+    if(!home || !saved || !edit){
+      alert("思い出をひらく画面を開けませんでした");
+      return;
+    }
+
+    home.classList.add("hidden");
+    edit.classList.add("hidden");
+    if(trash) trash.classList.add("hidden");
+    saved.classList.remove("hidden");
+
+    // localStorageから最新状態を読み直す
+    reloadTrips();
+    renderSavedTrips();
+    renderHomeDashboard();
+  }
+
+  function renderSavedTrips(){
+    const box = document.getElementById("savedTrips");
+    if(!box) return;
+
+    box.innerHTML = "";
+
+    // trashed が true のものは保存済み一覧に出さない
+    const visibleTrips = (trips || []).filter(t => t.trashed !== true);
+
+    if(visibleTrips.length === 0){
+      box.innerHTML = '<div class="empty">保存したしおりはまだありません</div>';
+      return;
+    }
+
+    visibleTrips.forEach(t => {
+      const card = document.createElement("div");
+      card.className = "item";
+      card.dataset.tripId = t.id;
+      card.style.cursor = "pointer";
+
+      const top = document.createElement("div");
+      top.className = "item-top";
+
+      const info = document.createElement("div");
+      info.innerHTML = `
+        <strong>${escapeHtml(t.tripName || "なまえ未定のしおり")}</strong>
+        <div class="small">${formatDate(t.startDate)} 〜 ${formatDate(t.endDate)} ／ ${dateDiffDays(t.startDate,t.endDate)}日間</div>
+        <div class="pill">タップして編集</div>
+      `;
+
+      const trash = document.createElement("button");
+      trash.type = "button";
+      trash.className = "trash-btn";
+      trash.textContent = "🗑️";
+      trash.title = "ゴミ箱へ移動";
+
+      trash.onclick = function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        askMoveTripToTrash(t.id);
+        return false;
+      };
+
+      top.appendChild(info);
+      top.appendChild(trash);
+      card.appendChild(top);
+
+      card.onclick = function(){
+        editTrip(t.id);
+      };
+
+      box.appendChild(card);
+    });
+  }
+
+
+  let pendingTrashTripId = null;
+
+  function askMoveTripToTrash(id){
+    // ネイティブconfirmが出ない環境でも必ず見えるように、アプリ内通知で確認する
+    reloadTrips();
+    const target = trips.find(t => String(t.id) === String(id));
+    if(!target){
+      alert("このしおりが見つかりませんでした。もう一度開き直してね。");
+      renderSavedTrips();
+      return;
+    }
+
+    pendingTrashTripId = id;
+    const name = target.tripName ? target.tripName : "このしおり";
+    const text = document.getElementById("trashConfirmText");
+    const overlay = document.getElementById("trashConfirmOverlay");
+    if(text){
+      text.innerHTML = `「${escapeHtml(name)}」を本当にゴミ箱に入れますか？<br>ゴミ箱から元に戻すこともできます。`;
+    }
+    if(overlay){
+      overlay.classList.remove("hidden");
+    } else {
+      // 万が一モーダルが作れない場合の保険
+      if(confirm(`「${name}」を本当にゴミ箱に入れますか？
+
+※ゴミ箱から元に戻すこともできます。`)) moveTripToTrash(id);
+    }
+  }
+
+  function closeTrashConfirm(){
+    pendingTrashTripId = null;
+    const overlay = document.getElementById("trashConfirmOverlay");
+    if(overlay) overlay.classList.add("hidden");
+  }
+
+  function confirmTrashMove(){
+    const id = pendingTrashTripId;
+    closeTrashConfirm();
+    if(id) moveTripToTrash(id);
+  }
+
+  function moveTripToTrash(id){
+    // 「ゴミ箱に入れる」ボタンを押した後に実行する本処理。
+    // ここでは二重確認を出さず、確実に trashed:true にして保存する。
+    reloadTrips();
+
+    const target = trips.find(t => String(t.id) === String(id));
+    if(!target){
+      alert("このしおりが見つかりませんでした。もう一度開き直してね。");
+      renderSavedTrips();
+      return;
+    }
+
+    const name = target.tripName ? target.tripName : "このしおり";
+
+    trips = trips.map(t => {
+      if(String(t.id) === String(id)){
+        return {
+          ...t,
+          trashed: true,
+          updatedAt: new Date().toISOString()
+        };
+      }
+      return t;
+    });
+
+    saveAll();
+
+    // 今開いているしおりを消した場合、自動保存で復活しないようにする
+    if(data && String(data.id) === String(id)){
+      data = null;
+      currentTripId = null;
+    }
+
+    renderSavedTrips();
+    renderTrashTrips();
+
+    // 保存一覧を開いたまま、カードだけ消えるようにする
+    const saved = document.getElementById("savedView");
+    const trash = document.getElementById("trashView");
+    const home = document.getElementById("homeView");
+    const edit = document.getElementById("editView");
+    if(home) home.classList.add("hidden");
+    if(edit) edit.classList.add("hidden");
+    if(trash) trash.classList.add("hidden");
+    if(saved) saved.classList.remove("hidden");
+
+    alert(`「${name}」をゴミ箱に移動しました。`);
+  }
+
+  function setupHomeButtons(){
+    const openBtn = document.getElementById("openSavedBtn");
+    if(openBtn) openBtn.onclick = openSavedView;
+
+    const backBtn = document.getElementById("backHomeFromSaved");
+    if(backBtn) backBtn.onclick = goHome;
+  }
+
+
+  function openTrashView(){
+    const saved = document.getElementById("savedView");
+    const trash = document.getElementById("trashView");
+    const home = document.getElementById("homeView");
+    const edit = document.getElementById("editView");
+
+    if(home) home.classList.add("hidden");
+    if(edit) edit.classList.add("hidden");
+    if(saved) saved.classList.add("hidden");
+    if(trash) trash.classList.remove("hidden");
+
+    renderTrashTrips();
+  }
+
+  function renderTrashTrips(){
+    const box = document.getElementById("trashTrips");
+    if(!box) return;
+
+    box.innerHTML = "";
+    const trashedTrips = (trips || []).filter(t => t.trashed === true);
+
+    if(trashedTrips.length === 0){
+      box.innerHTML = '<div class="empty">ゴミ箱は空です</div>';
+      return;
+    }
+
+    trashedTrips.forEach(t => {
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const top = document.createElement("div");
+      top.className = "item-top";
+
+      const info = document.createElement("div");
+      info.innerHTML = `
+        <strong>${escapeHtml(t.tripName || "なまえ未定のしおり")}</strong>
+        <div class="small">${formatDate(t.startDate)} 〜 ${formatDate(t.endDate)} ／ ${dateDiffDays(t.startDate,t.endDate)}日間</div>
+        <div class="pill">ゴミ箱の中</div>
+      `;
+
+      const actions = document.createElement("div");
+      actions.className = "trash-actions";
+
+      const restore = document.createElement("button");
+      restore.type = "button";
+      restore.className = "restore-btn";
+      restore.textContent = "↩️ 元に戻す";
+      restore.onclick = function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        restoreTrip(t.id);
+      };
+
+      const permanent = document.createElement("button");
+      permanent.type = "button";
+      permanent.className = "danger-btn";
+      permanent.textContent = "完全削除";
+      permanent.onclick = function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        askDeleteTripForever(t.id);
+      };
+
+      actions.appendChild(restore);
+      actions.appendChild(permanent);
+
+      top.appendChild(info);
+      top.appendChild(actions);
+      card.appendChild(top);
+      box.appendChild(card);
+    });
+  }
+
+  function restoreTrip(id){
+    reloadTrips();
+    trips = trips.map(t => String(t.id) === String(id) ? {...t, trashed:false, updatedAt:new Date().toISOString()} : t);
+    saveAll();
+    renderTrashTrips();
+    renderSavedTrips();
+    alert("保存一覧に戻しました。");
+  }
+
+  let pendingDeleteTripId = null;
+
+  function askDeleteTripForever(id){
+    reloadTrips();
+    const target = trips.find(t => String(t.id) === String(id) && t.trashed === true);
+    if(!target){
+      alert("このしおりが見つかりませんでした。もう一度開き直してね。");
+      renderTrashTrips();
+      return;
+    }
+
+    pendingDeleteTripId = id;
+    const name = target.tripName ? target.tripName : "このしおり";
+    const text = document.getElementById("deleteConfirmText");
+    const overlay = document.getElementById("deleteConfirmOverlay");
+    if(text){
+      text.innerHTML = `「${escapeHtml(name)}」を完全に削除しますか？<br>この操作は元に戻せません。`;
+    }
+    if(overlay){
+      overlay.classList.remove("hidden");
+    } else {
+      if(confirm(`「${name}」を完全に削除しますか？この操作は元に戻せません。`)) deleteTripForever(id);
+    }
+  }
+
+  function closeDeleteConfirm(){
+    pendingDeleteTripId = null;
+    const overlay = document.getElementById("deleteConfirmOverlay");
+    if(overlay) overlay.classList.add("hidden");
+  }
+
+  function confirmDeleteForever(){
+    const id = pendingDeleteTripId;
+    closeDeleteConfirm();
+    if(id) deleteTripForever(id);
+  }
+
+  function deleteTripForever(id){
+    // 「完全に削除」を押した後の本処理。localStorageから完全に消す。
+    reloadTrips();
+    const target = trips.find(t => String(t.id) === String(id));
+    const name = target && target.tripName ? target.tripName : "このしおり";
+
+    trips = trips.filter(t => String(t.id) !== String(id));
+    saveAll();
+
+    if(data && String(data.id) === String(id)){
+      data = null;
+      currentTripId = null;
+    }
+
+    renderTrashTrips();
+    renderSavedTrips();
+    alert(`「${name}」を完全に削除しました。`);
+  }
+
+function escapeHtml(str){ return String(str).replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[s])); }
+  function escapeJs(str){ return String(str).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;"); }
+  function dateDiffDays(start,end){
+    if(!start || !end) return 1;
+    const s=new Date(start+"T00:00:00"), e=new Date(end+"T00:00:00");
+    return Math.max(1, Math.min(Math.floor((e-s)/86400000)+1, 30));
+  }
+  function getTripDays(){ return dateDiffDays(data.startDate,data.endDate); }
+  function getDateForDay(day){
+    if(!data.startDate) return "";
+    const d=new Date(data.startDate+"T00:00:00"); d.setDate(d.getDate()+day-1);
+    return d.toISOString().slice(0,10);
+  }
+  function formatDate(iso){
+    if(!iso) return "日付未定";
+    const d=new Date(iso+"T00:00:00"); const w=["日","月","火","水","木","金","土"][d.getDay()];
+    return `${d.getMonth()+1}/${d.getDate()}(${w})`;
+  }
+  function updateTripInfo(){
+    const s=startDate.value || data.startDate, e=endDate.value || data.endDate;
+    const days=dateDiffDays(s,e);
+    tripSummary.textContent = (s && e) ? `${formatDate(s)} 〜 ${formatDate(e)} ／ ${days}日間のふたり旅` : "日付を入れると、旅の日数が自動で作られます。";
+    if(s){
+      const today=new Date(); today.setHours(0,0,0,0);
+      const start=new Date(s+"T00:00:00");
+      const left=Math.ceil((start-today)/86400000);
+      countdown.textContent = left>0 ? `出発まであと${left}日♡` : left===0 ? "今日からふたり旅♡" : "旅行開始日を過ぎています";
+    } else countdown.textContent="";
+  }
+  function loadBase(){
+    tripName.value=data.tripName||""; startDate.value=data.startDate||""; endDate.value=data.endDate||"";
+    importantMemo.value=data.memo||"";
+    updateTripInfo();
+  }
+  function showTab(id){
+    if(id === "map"){
+      currentMapDay = currentScheduleDay;
+      makeDayTabs();
+      renderMapRoute();
+    }
+    if(id === "schedule"){
+      currentScheduleDay = currentMapDay;
+      makeDayTabs();
+      renderSchedules();
+    }
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+    document.querySelector(`button[onclick="showTab('${id}')"]`).classList.add("active");
+    document.getElementById(id).classList.add("active");
+  }
+  function makeDayTabs(){
+    const days=getTripDays();
+    currentScheduleDay=Math.min(currentScheduleDay,days);
+    currentBudgetDay=Math.min(currentBudgetDay,days);
+    currentPhotoDay=Math.min(currentPhotoDay,days);
+    currentMapDay=Math.min(currentMapDay,days);
+    scheduleDayTabs.innerHTML=""; budgetDayTabs.innerHTML=""; photoDayTabs.innerHTML=""; mapDayTabs.innerHTML="";
+    for(let day=1; day<=days; day++){
+      scheduleDayTabs.innerHTML += `<button class="day-tab ${day===currentScheduleDay?'active':''}" onclick="setScheduleDay(${day})">${day}日目<br><span class="small">${formatDate(getDateForDay(day))}</span></button>`;
+      budgetDayTabs.innerHTML += `<button class="day-tab ${day===currentBudgetDay?'active':''}" onclick="setBudgetDay(${day})">${day}日目<br><span class="small">${formatDate(getDateForDay(day))}</span></button>`;
+      photoDayTabs.innerHTML += `<button class="day-tab ${day===currentPhotoDay?'active':''}" onclick="setPhotoDay(${day})">${day}日目<br><span class="small">${formatDate(getDateForDay(day))}</span></button>`;
+      mapDayTabs.innerHTML += `<button class="day-tab ${day===currentMapDay?'active':''}" onclick="setMapDay(${day})">${day}日目<br><span class="small">${formatDate(getDateForDay(day))}</span></button>`;
+    }
+    scheduleDayTitle.textContent=currentScheduleDay+"日目";
+    budgetDayTitle.textContent=currentBudgetDay+"日目";
+    photoDayTitle.textContent=currentPhotoDay+"日目";
+    mapDayTitle.textContent=currentMapDay+"日目";
+    scheduleDateLabel.textContent=formatDate(getDateForDay(currentScheduleDay));
+    photoDateLabel.textContent=formatDate(getDateForDay(currentPhotoDay));
+    mapDateLabel.textContent=formatDate(getDateForDay(currentMapDay));
+  }
+  function setScheduleDay(day){ currentScheduleDay=day; currentMapDay=day; makeDayTabs(); renderSchedules(); renderMapRoute(); }
+  function setBudgetDay(day){ currentBudgetDay=day; makeDayTabs(); renderBudgets(); }
+  function setPhotoDay(day){ currentPhotoDay=day; currentPhotoPlace='all'; makeDayTabs(); renderPhotos(); }
+  function setMapDay(day){ currentMapDay=day; currentScheduleDay=day; makeDayTabs(); renderMapRoute(); renderSchedules(); }
+
+  function aiGuideText(place){
+    const q = String(place || "").toLowerCase();
+    let point = "その場所ならではの景色や雰囲気を楽しみやすいスポットです。写真を撮る時間、休憩時間、近くのごはん候補を少し多めに見ておくと安心です。";
+    let menu = "ご当地グルメ、限定スイーツ、ドリンク、お土産をチェックしてみて。迷ったら“その場所限定”を選ぶと旅っぽさが出ます。";
+    let tip = "混みそうな場所なら、到着時間・チケット・移動時間をメモに残しておくのがおすすめです。";
+
+    if(q.includes("ハウステンボス")){
+      point = "イルミネーション、運河沿い、季節の花エリアが特に写真映えしやすいです。夜までいる予定なら、昼と夜で雰囲気の違いを楽しめます。";
+      menu = "佐世保バーガー、チーズ系スイーツ、園内限定の軽食やドリンクがおすすめ。";
+      tip = "園内は広いので、絶対行きたい場所を先に決めておくと疲れにくいです。";
+    } else if(q.includes("長崎")){
+      point = "坂道、夜景、異国っぽい街並みが魅力です。夕方から夜にかけて写真を撮ると雰囲気が出やすいです。";
+      menu = "ちゃんぽん、皿うどん、カステラ、トルコライスがおすすめ。";
+      tip = "坂道が多い場所もあるので、歩きやすい靴だと安心です。";
+    } else if(q.includes("福岡") || q.includes("博多")){
+      point = "移動しやすく、ごはん・買い物・夜の散歩を組み込みやすい場所です。旅行初日や最終日の予定にも向いています。";
+      menu = "博多ラーメン、明太子、もつ鍋、屋台グルメがおすすめ。";
+      tip = "夜ごはん候補を2つくらい決めておくと、混んでいても動きやすいです。";
+    } else if(q.includes("カフェ")){
+      point = "休憩と写真を両方楽しめるスポットです。混みやすい時間を避けると、ゆっくり過ごしやすいです。";
+      menu = "季節限定スイーツ、ラテ、プリン、ケーキをチェック。";
+      tip = "写真を撮りたいなら、窓際や明るい時間帯がおすすめです。";
+    } else if(q.includes("ホテル")){
+      point = "旅の拠点になる大切な場所です。チェックイン前後の荷物預けや、記念日対応を確認しておくと便利です。";
+      menu = "朝食、ルームサービス、近くの夜ごはん候補を確認しておくのがおすすめ。";
+      tip = "住所、チェックイン時間、予約番号をたいせつメモに残しておくと安心です。";
+    } else if(q.includes("空港") || q.includes("駅")){
+      point = "移動の起点なので、集合時間と乗り換えに余裕を持つのが大事です。お土産を見る時間も少し取ると安心です。";
+      menu = "駅弁、空港限定スイーツ、ご当地お土産がおすすめ。";
+      tip = "出発時刻の30〜60分前には余裕をもって着く予定にすると安心です。";
+    } else if(q.includes("海") || q.includes("ビーチ")){
+      point = "写真がきれいに残りやすく、ふたりでゆっくり過ごしやすいスポットです。夕方は特に雰囲気が出やすいです。";
+      menu = "近くのカフェ、アイス、海鮮系のごはんをチェック。";
+      tip = "風が強いこともあるので、羽織れるものがあると便利です。";
+    }
+
+    return `おすすめポイント：${point}<br>おすすめメニュー・楽しみ方：${menu}<br>ちょこっとメモ：${tip}`;
+  }
+
+  function showSpotGuide(){
+    const place = sPlace.value.trim();
+    if(!place) return alert("先にスポット名を入れてね");
+    spotGuideBox.innerHTML = `<div class="guide"><strong>${escapeHtml(place)} のチャッピーAIガイド</strong><br>${aiGuideText(place)}</div>`;
+  }
+
+  function clearSpotGuide(){
+    spotGuideBox.innerHTML = "";
+  }
+
+
+  function setScheduleType(type){
+    spotTypeBtn.classList.toggle("active", type === "spot");
+    moveTypeBtn.classList.toggle("active", type === "move");
+    spotForm.classList.toggle("hidden", type !== "spot");
+    moveForm.classList.toggle("hidden", type !== "move");
+  }
+
+  function addMove(){
+    const item = {
+      type:"move",
+      day:currentScheduleDay,
+      time:mTime.value,
+      endTime:mEndTime.value,
+      method:mMethod.value,
+      duration:mDuration.value.trim(),
+      memo:mMemo.value.trim()
+    };
+    if(!item.time && !item.endTime && !item.memo) return alert("時間か移動メモを入れてね");
+    data.schedules.push(item);
+    data.schedules.sort((a,b)=>((a.day||1)+(a.time||"")).localeCompare((b.day||1)+(b.time||"")));
+    mTime.value=""; mEndTime.value=""; mDuration.value=""; mMemo.value="";
+    autoSaveNoAlert(); currentMapDay=currentScheduleDay; renderSchedules(); renderPhotos(); renderMapRoute();
+  }
+
+  function addSchedule(){
+    const item={type:"spot",day:currentScheduleDay,time:sTime.value,place:sPlace.value.trim(),title:sTitle.value.trim(),memo:sMemo.value.trim(),guide: spotGuideBox.innerHTML ? aiGuideText(sPlace.value.trim()) : ""};
+    if(!item.title && !item.place) return alert("予定の名前かスポット名を入れてね");
+    data.schedules.push(item);
+    data.schedules.sort((a,b)=>((a.day||1)+(a.time||"")).localeCompare((b.day||1)+(b.time||"")));
+    sTime.value=""; sPlace.value=""; sTitle.value=""; sMemo.value=""; spotGuideBox.innerHTML="";
+    autoSaveNoAlert(); renderSchedules(); renderPhotos();
+  }
+  function deleteSchedule(i){ data.schedules.splice(i,1); autoSaveNoAlert(); currentMapDay=currentScheduleDay; renderSchedules(); renderPhotos(); renderMapRoute(); }
+  function displayTimeRange(x){
+    const start = x.time || "時間未定";
+    const end = x.endTime || "";
+    return end ? `${start} ～ ${end}` : start;
+  }
+
+  function moveIcon(method){
+    if(method === "徒歩") return "🚶";
+    if(method === "バス") return "🚌";
+    if(method === "飛行機") return "✈️";
+    if(method === "車" || method === "タクシー") return "🚗";
+    return "🚃";
+  }
+
+  function renderSchedules(){
+    const list=data.schedules.map((x,i)=>({...x,index:i,type:x.type||"spot"})).filter(x=>Number(x.day||1)===currentScheduleDay);
+    if(!list.length){
+      scheduleList.innerHTML=`<div class="empty">${currentScheduleDay}日目の予定はまだないよ</div>`;
+      return;
+    }
+    scheduleList.innerHTML = `<div class="timeline"></div>`;
+    const timeline = scheduleList.querySelector(".timeline");
+    let spotNo = 0;
+    list.forEach(x=>{
+      if(x.type === "move"){
+        timeline.innerHTML += `<div class="timeline-entry">
+          <div class="timeline-dot move">${moveIcon(x.method)}</div>
+          <div class="move-row">
+            <div>
+              <div class="time-row">${escapeHtml(displayTimeRange(x))}</div>
+              <div class="move-meta">🔒 所要時間 ${escapeHtml(x.duration || "未定")}</div>
+            </div>
+            <div class="move-card">
+              <div>
+                <div class="move-main">${escapeHtml(x.memo || x.method || "移動")}</div>
+                <div class="move-sub">${escapeHtml(x.method || "移動")}</div>
+              </div>
+              <button class="delete" onclick="event.stopPropagation(); deleteSchedule(${x.index})">削除</button>
+            </div>
+          </div>
+        </div>`;
+      } else {
+        spotNo++;
+        timeline.innerHTML += `<div class="timeline-entry">
+          <div class="timeline-dot spot">${spotNo}</div>
+          <div class="time-row">${escapeHtml(displayTimeRange(x))}</div>
+          <div class="spot-card" onclick="openSpotDetail(${x.index})">
+            <div class="spot-thumb">📌</div>
+            <div class="spot-body">
+              <div class="spot-title">${escapeHtml(x.place || x.title || "スポット未定")}</div>
+              <div class="spot-note">${escapeHtml(x.title && x.place ? x.title : x.memo || "")}</div>
+              
+            </div>
+            <div>
+              <div class="menu-dots">︙</div>
+              <button class="delete" onclick="event.stopPropagation(); deleteSchedule(${x.index})">削除</button>
+            </div>
+          </div>
+        </div>`;
+      }
+    });
+  }
+
+  function addBudget(){
+    const item={day:currentBudgetDay,title:bTitle.value.trim(),amount:Number(bAmount.value),category:bCategory.value};
+    if(!item.title) return alert("なにに使うか入れてね");
+    if(!item.amount) return alert("金額を入れてね");
+    data.budgets.push(item); bTitle.value=""; bAmount.value="";
+    autoSaveNoAlert(); renderBudgets();
+  }
+  function deleteBudget(i){ data.budgets.splice(i,1); autoSaveNoAlert(); renderBudgets(); }
+  function renderBudgets(){
+    const list=data.budgets.map((x,i)=>({...x,index:i})).filter(x=>Number(x.day||1)===currentBudgetDay);
+    const dayTotal=list.reduce((s,x)=>s+Number(x.amount),0), allTotal=data.budgets.reduce((s,x)=>s+Number(x.amount),0);
+    dayBudget.textContent="¥"+dayTotal.toLocaleString(); totalBudget.textContent="¥"+allTotal.toLocaleString();
+    budgetList.innerHTML=list.length?"":`<div class="empty">${currentBudgetDay}日目のおさいふメモはまだないよ</div>`;
+    list.forEach(x=>{
+      budgetList.innerHTML += `<div class="item"><div class="item-top"><div>
+        <strong>${escapeHtml(x.title)}</strong><div class="pill">${escapeHtml(x.category)}</div>
+        <div>¥${Number(x.amount).toLocaleString()}</div>
+      </div><button class="delete" onclick="deleteBudget(${x.index})">削除</button></div></div>`;
+    });
+  }
+
+  function addWish(){
+    const item={title:wTitle.value.trim(),person:wPerson.value,priority:wPriority.value,done:false};
+    if(!item.title) return alert("叶えたいことを入れてね");
+    data.wishes.push(item); wTitle.value=""; autoSaveNoAlert(); renderWishes();
+  }
+  function toggleWish(i){ data.wishes[i].done=!data.wishes[i].done; autoSaveNoAlert(); renderWishes(); }
+  function deleteWish(i){ data.wishes.splice(i,1); autoSaveNoAlert(); renderWishes(); }
+  function renderWishes(){
+    wishList.innerHTML=data.wishes.length?"":'<div class="empty">ふたりで叶えたいことを書いてみよう</div>';
+    data.wishes.forEach((x,i)=>{
+      wishList.innerHTML += `<div class="item"><div class="item-top"><div class="checkline">
+        <input type="checkbox" ${x.done?'checked':''} onchange="toggleWish(${i})">
+        <div><strong class="${x.done?'done':''}">${escapeHtml(x.title)}</strong><div><span class="pill">${escapeHtml(x.person)}</span> <span class="pill">${escapeHtml(x.priority)}</span></div></div>
+      </div><button class="delete" onclick="deleteWish(${i})">削除</button></div></div>`;
+    });
+  }
+
+  function getScheduleSpotsForPhotoDay(){
+    const spots = data.schedules
+      .filter(x => (x.type || "spot") === "spot" && Number(x.day || 1) === currentPhotoDay && String(x.place || "").trim())
+      .map(x => String(x.place).trim());
+    return Array.from(new Set(spots));
+  }
+
+  function refreshPhotoPlaceSelect(){
+    const spots = getScheduleSpotsForPhotoDay();
+    pPlace.innerHTML = "";
+    if(spots.length === 0){
+      pPlace.innerHTML = `<option value="場所未設定">予定にスポットを追加してね</option>`;
+      return;
+    }
+    spots.forEach(spot => {
+      pPlace.innerHTML += `<option value="${escapeHtml(spot)}">${escapeHtml(spot)}</option>`;
+    });
+  }
+
+  function addPhoto(){
+    const file=pFile.files[0]; if(!file) return alert("写真を選んでね");
+    const place = pPlace.value || "場所未設定";
+    const reader=new FileReader();
+    reader.onload=()=>{
+      data.photos.push({
+        day:currentPhotoDay,
+        place:place,
+        src:reader.result,
+        caption:pCaption.value.trim()
+      });
+      pFile.value=""; pCaption.value="";
+      currentPhotoPlace = place;
+      autoSaveNoAlert(); renderPhotos();
+    };
+    reader.readAsDataURL(file);
+  }
+  function deletePhoto(i){ data.photos.splice(i,1); autoSaveNoAlert(); renderPhotos(); }
+
+  function setPhotoPlace(place){
+    currentPhotoPlace = place;
+    renderPhotos();
+  }
+
+  function getPhotoFolders(){
+    const scheduleSpots = getScheduleSpotsForPhotoDay();
+    const photoSpots = data.photos
+      .filter(x => Number(x.day || 1) === currentPhotoDay)
+      .map(x => x.place || "場所未設定");
+    return Array.from(new Set([...scheduleSpots, ...photoSpots]));
+  }
+
+  function renderPhotoFolders(){
+    const folders = getPhotoFolders();
+    if(folders.length === 0){
+      photoFolders.innerHTML = `<div class="empty">旅の予定にスポットを追加すると、ここにフォルダができます</div>`;
+      return;
+    }
+    if(currentPhotoPlace === "all" || !folders.includes(currentPhotoPlace)) currentPhotoPlace = folders[0];
+    photoFolders.innerHTML = `<div class="folder-grid">` + folders.map(place => {
+      const count = data.photos.filter(x => Number(x.day || 1) === currentPhotoDay && (x.place || "場所未設定") === place).length;
+      return `<button class="folder ${place===currentPhotoPlace?'active':''}" onclick="setPhotoPlace('${escapeJs(place)}')">📁 ${escapeHtml(place)}<br><span class="small">${count}枚</span></button>`;
+    }).join("") + `</div>`;
+  }
+
+  function renderPhotos(){
+    refreshPhotoPlaceSelect();
+    renderPhotoFolders();
+    const list = data.photos
+      .map((x,i)=>({...x,index:i}))
+      .filter(x=>Number(x.day||1)===currentPhotoDay && (x.place || "場所未設定") === currentPhotoPlace);
+
+    photoList.innerHTML=list.length?"":`<div class="empty">「${escapeHtml(currentPhotoPlace)}」の写真はまだないよ</div>`;
+    list.forEach((x)=>{
+      photoList.innerHTML += `<div class="photo"><button onclick="deletePhoto(${x.index})">×</button><img src="${x.src}" alt="旅行写真"><div class="caption">${escapeHtml(x.caption||"ひとことなし")}</div></div>`;
+    });
+  }
+  function addPacking(){
+    const title=packTitle.value.trim(); if(!title) return alert("もちものを入れてね");
+    data.packing.push({title, owner:packOwner.value, done:false});
+    packTitle.value="";
+    autoSaveNoAlert(); renderPacking();
+  }
+  function addDefaultPacking(){
+    const defaults = [
+      {title:"スマホ", owner:"れん"},
+      {title:"財布", owner:"れん"},
+      {title:"着替え", owner:"れん"},
+      {title:"モバ充", owner:"れん"},
+      {title:"充電器", owner:"れん"},
+      {title:"お風呂セット", owner:"れん"},
+      {title:"スキンケア", owner:"れん"},
+      {title:"アイロン", owner:"れん"},
+
+      {title:"スマホ", owner:"りお"},
+      {title:"財布", owner:"りお"},
+      {title:"着替え", owner:"りお"},
+      {title:"充電器", owner:"りお"},
+      {title:"お風呂セット", owner:"りお"},
+      {title:"スキンケア", owner:"りお"},
+      {title:"メイク道具", owner:"りお"},
+      {title:"くし", owner:"りお"},
+      {title:"鏡", owner:"りお"},
+      {title:"目薬・コンタクト液", owner:"りお"}
+    ];
+    defaults.forEach(item=>{
+      if(!data.packing.some(x=>x.title===item.title && (x.owner||"ふたり用")===item.owner)) {
+        data.packing.push({title:item.title, owner:item.owner, done:false});
+      }
+    });
+    autoSaveNoAlert(); renderPacking();
+  }
+  function togglePacking(i){ data.packing[i].done=!data.packing[i].done; autoSaveNoAlert(); renderPacking(); }
+  function deletePacking(i){ data.packing.splice(i,1); autoSaveNoAlert(); renderPacking(); }
+  function clearCheckedPacking(){ data.packing=data.packing.filter(x=>!x.done); autoSaveNoAlert(); renderPacking(); }
+
+  function renderPackingGroup(owner, elementId){
+    const list = data.packing.map((x,i)=>({...x,index:i,owner:x.owner||"ふたり用"})).filter(x=>x.owner===owner);
+    const el = document.getElementById(elementId);
+    el.innerHTML = list.length ? "" : `<div class="empty">${owner}のもちものはまだないよ</div>`;
+    list.forEach((x)=>{
+      el.innerHTML += `<div class="item"><div class="item-top"><div class="checkline">
+        <input type="checkbox" ${x.done?'checked':''} onchange="togglePacking(${x.index})">
+        <strong class="${x.done?'done':''}">${escapeHtml(x.title)}</strong>
+      </div><button class="delete" onclick="deletePacking(${x.index})">削除</button></div></div>`;
+    });
+  }
+
+  function renderPacking(){
+    renderPackingGroup("れん", "packingListRen");
+    renderPackingGroup("りお", "packingListRio");
+  }
+  function saveMemo(){ data.memo=importantMemo.value; autoSaveNoAlert(); }
+  function autoSaveNoAlert(){
+    if(!data) return;
+
+    const tn = document.getElementById("tripName");
+    const sd = document.getElementById("startDate");
+    const ed = document.getElementById("endDate");
+    const memo = document.getElementById("importantMemo");
+
+    if(tn) data.tripName = tn.value.trim();
+    if(sd) data.startDate = sd.value;
+    if(ed) data.endDate = ed.value;
+    if(memo) data.memo = memo.value;
+
+    const idx = trips.findIndex(t => String(t.id) === String(data.id));
+
+    // ゴミ箱に入っているしおりは、自動保存で勝手に復活させない
+    if(idx >= 0 && trips[idx].trashed === true){
+      return;
+    }
+
+    data.trashed = false;
+    data.updatedAt = new Date().toISOString();
+
+    if(idx >= 0) trips[idx] = data;
+    else trips.unshift(data);
+
+    saveAll();
+  }
+
+  function setupAutoSave(){
+    const ids = ["tripName","startDate","endDate","importantMemo"];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if(!el || el.dataset.autosaveReady === "1") return;
+
+      el.dataset.autosaveReady = "1";
+
+      el.addEventListener("input", function(){
+        if(id === "startDate" || id === "endDate"){
+          updateTripInfo();
+          renderAll();
+        }
+        autoSaveNoAlert();
+      });
+
+      el.addEventListener("change", function(){
+        if(id === "startDate" || id === "endDate"){
+          updateTripInfo();
+          renderAll();
+        }
+        autoSaveNoAlert();
+      });
+    });
+  }
+
+
+  function yen(n){ return "¥" + Number(n || 0).toLocaleString(); }
+  function tripStats(t){
+    const schedules = t && t.schedules ? t.schedules : [];
+    const budgets = t && t.budgets ? t.budgets : [];
+    const wishes = t && t.wishes ? t.wishes : [];
+    const photos = t && t.photos ? t.photos : [];
+    const packing = t && t.packing ? t.packing : [];
+    const spots = schedules.filter(x => (x.type || "spot") === "spot");
+    const totalBudget = budgets.reduce((s,x)=>s + Number(x.amount || 0), 0);
+    const doneWish = wishes.filter(x => x.done).length;
+    const packed = packing.filter(x => x.done).length;
+    const wishRate = wishes.length ? doneWish / wishes.length : 0;
+    const packRate = packing.length ? packed / packing.length : 0;
+    const photoRate = spots.length ? Math.min(1, photos.length / spots.length) : (photos.length ? 1 : 0);
+    const progress = Math.round(((wishRate * 0.35) + (packRate * 0.35) + (photoRate * 0.30)) * 100);
+    return {schedules:schedules.length, spots:spots.length, budgets:budgets.length, totalBudget, wishes:wishes.length, doneWish, photos:photos.length, packing:packing.length, packed, progress};
+  }
+
+  function renderHomeDashboard(){
+    const box = document.getElementById("homeDashboard");
+    if(!box) return;
+    trips = (JSON.parse(localStorage.getItem(STORAGE_KEY)) || []).map(t => ({...t, trashed:t.trashed || false}));
+    const visible = trips.filter(t => t.trashed !== true);
+    if(!visible.length){
+      box.innerHTML = '<div class="empty">保存した旅ができると、ここにダッシュボードが出ます</div>';
+      return;
+    }
+    const total = visible.reduce((acc,t)=>{ const s=tripStats(t); Object.keys(s).forEach(k=>acc[k]=(acc[k]||0)+s[k]); return acc; },{});
+    box.innerHTML = `
+      <div class="dash-grid">
+        <div class="dash-card">🧳<div class="small">保存した旅</div><div class="dash-num">${visible.length}</div></div>
+        <div class="dash-card">🗓️<div class="small">予定</div><div class="dash-num">${total.schedules||0}</div></div>
+        <div class="dash-card">📸<div class="small">写真</div><div class="dash-num">${total.photos||0}</div></div>
+        <div class="dash-card">💰<div class="small">予算</div><div class="dash-num">${yen(total.totalBudget||0)}</div></div>
+      </div>
+      <h3>最近のしおり</h3>
+    `;
+    visible.slice().sort((a,b)=>String(b.updatedAt||"").localeCompare(String(a.updatedAt||""))).slice(0,3).forEach(t=>{
+      const s = tripStats(t);
+      const card = document.createElement("div");
+      card.className = "mini-trip-card";
+      card.onclick = () => editTrip(t.id);
+      card.innerHTML = `<strong>${escapeHtml(t.tripName || "なまえ未定のしおり")}</strong>
+        <div class="small">${formatDate(t.startDate)} 〜 ${formatDate(t.endDate)} ／ ${dateDiffDays(t.startDate,t.endDate)}日間</div>
+        <div class="progress-wrap"><div class="progress-bar" style="width:${s.progress}%"></div></div>
+        <div class="small">完成度 ${s.progress}% ／ 予定 ${s.schedules}件 ／ 写真 ${s.photos}枚 ／ 予算 ${yen(s.totalBudget)}</div>`;
+      box.appendChild(card);
+    });
+  }
+
+  function renderTripStats(){
+    if(!data) return;
+    const s = tripStats(data);
+    const setText = (id, val) => { const el=document.getElementById(id); if(el) el.textContent=val; };
+    setText("statsTripName", data.tripName || "なまえ未定のしおり");
+    setText("statsTripDates", `${formatDate(data.startDate)} 〜 ${formatDate(data.endDate)} ／ ${dateDiffDays(data.startDate,data.endDate)}日間`);
+    setText("statsProgressText", `旅の完成度 ${s.progress}%`);
+    const bar=document.getElementById("statsProgressBar"); if(bar) bar.style.width=s.progress + "%";
+    setText("statsScheduleCount", s.schedules);
+    setText("statsSpotCount", s.spots);
+    setText("statsPhotoCount", s.photos);
+    setText("statsBudgetTotal", yen(s.totalBudget));
+    setText("statsWishCount", s.wishes);
+    setText("statsDoneWishCount", s.doneWish);
+    setText("statsPackingCount", s.packing);
+    setText("statsPackedCount", s.packed);
+    let advice = "予定や写真を追加すると、ここに旅の完成度が出ます。";
+    if(s.progress >= 80) advice = "かなり完成度が高いです。あとは当日楽しむだけ！";
+    else if(s.packing && s.packed < s.packing) advice = "持ち物チェックがまだ残っています。出発前に確認すると安心です。";
+    else if(s.spots && s.photos < s.spots) advice = "スポットごとの写真を入れると、旅行後に見返しやすくなります。";
+    else if(!s.schedules) advice = "まずは今日の予定にスポットや移動を追加してみよう。";
+    setText("statsAdvice", advice);
+  }
+
+  function renderAll(){ makeDayTabs(); renderSchedules(); renderBudgets(); renderWishes(); renderPhotos(); renderPacking(); renderMapRoute(); renderTripStats(); renderHomeDashboard(); }
+  setupHomeButtons();
+
+  document.addEventListener("DOMContentLoaded", function(){
+    renderHomeDashboard();
+    setupHomeButtons();
+
+    document.addEventListener("click", function(e){
+      const btn = e.target.closest && e.target.closest(".trash-btn");
+      if(!btn) return;
+      const card = btn.closest("[data-trip-id]");
+      if(!card) return;
+      e.preventDefault();
+      e.stopPropagation();
+      askMoveTripToTrash(card.dataset.tripId);
+    }, true);
+
+    const trashOverlay = document.getElementById("trashConfirmOverlay");
+    if(trashOverlay){
+      trashOverlay.addEventListener("click", function(e){
+        if(e.target === trashOverlay) closeTrashConfirm();
+      });
+    }
+
+    const deleteOverlay = document.getElementById("deleteConfirmOverlay");
+    if(deleteOverlay){
+      deleteOverlay.addEventListener("click", function(e){
+        if(e.target === deleteOverlay) closeDeleteConfirm();
+      });
+    }
+
+  });
+
+  setupHomeButtons();
+</script>
+</body>
+</html>
